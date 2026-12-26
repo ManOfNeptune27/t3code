@@ -945,6 +945,11 @@ describe("evaluatePullRequestWatch", () => {
       "<!-- This is an auto-generated comment: rate limited by coderabbit.ai -->\n\n> [!WARNING]\n> ## Review limit reached\n";
     const docs = "Failed checks (1 warning)\n| Docstring Coverage |";
     const title = "Failed checks (1 warning)\n| Title check |";
+    const walkthrough = "The guide gains a section called Failed checks: 2 examples.\n";
+    const section = (checks: string) =>
+      `<!-- pre_merge_checks_walkthrough_start -->\n${checks}\n<!-- pre_merge_checks_walkthrough_end -->\n`;
+    const passed = section("| Passed | The title names the new Failed checks section. |");
+    const failed = section("<strong>Failed checks: 1 warning</strong>\n| Description check |");
     let watching = watch();
     const wakes = [
       docs,
@@ -953,6 +958,9 @@ describe("evaluatePullRequestWatch", () => {
       limit + title,
       "All passed",
       limit + title,
+      limit + walkthrough + passed,
+      limit + walkthrough + failed,
+      limit + "The guide changed.\n" + failed,
     ].map((body, minute) => {
       const report = evaluatePullRequestWatch(watching, detail(), [
         {
@@ -965,7 +973,7 @@ describe("evaluatePullRequestWatch", () => {
       watching = report.next;
       return report.changes.length;
     });
-    assert.deepEqual(wakes, [1, 0, 1, 0, 1, 1]);
+    assert.deepEqual(wakes, [1, 0, 1, 0, 1, 1, 0, 1, 0]);
   });
 
   it("keeps other replies and outcomes actionable beside CodeRabbit progress and limit notices", () => {
